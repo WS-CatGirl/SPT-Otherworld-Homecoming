@@ -22,6 +22,15 @@ File: `SPT_Runtime\user\mods\Furina-Trader\Data\config.jsonc`. Keep your edits w
   //       SICC still grants the fixed baseline set of 268 keys.
   "enable_mode_items": false,
 
+  // Testing mode. false (default): normal progression - new profiles start
+  // with all four mod traders locked and main quest 01 unlocks Furina.
+  // true: force-unlock all four traders of this mod for both existing and
+  //       new profiles. It does not complete quests, unlock quest
+  //       prerequisites/maps, or affect vanilla/other mod traders, and has
+  //       no effect when enabled is false. Changes are saved through SPT's
+  //       normal profile save.
+  "testing_mode": false,
+
   // Purchase price: base roubles for a node with no priceOverride and no
   // positive price-book/handbook price, applied before priceMultiplier.
   // Sell price: when a catalogue node (or the custom SICC) has no positive
@@ -52,6 +61,7 @@ File: `SPT_Runtime\user\mods\Furina-Trader\Data\config.jsonc`. Keep your edits w
 | --- | --- |
 | `enabled` | Master switch for all four traders. When `false` the whole mod is not loaded: no trader, no SICC template, no unpack patch and no offers. |
 | `enable_mode_items` | `false` (default) uses the bundled baseline snapshot and does not include runtime-added content; `true` scans the live template/preset/price tables at startup and rebuilds the catalogue. See [Compatibility → Catalogue modes and mod load timing](compatibility.md#catalogue-modes-and-mod-load-timing). |
+| `testing_mode` | `false` (default) keeps normal progression: the four mod traders are locked on a new save and only main quest 01 unlocks Furina. `true` is a local test switch: new profiles and profiles loaded at startup have the four mod traders' trading permission force-unlocked (written to the native SPT `TraderInfo.Unlocked` field and persisted by the normal profile save). It does not complete or skip quests or prerequisites, unlock maps, or affect vanilla/other mod traders; it has no effect when `enabled=false`. |
 | `fallbackPrice` | Positive number, default `30000`. Purchasing: when a node has no positive value from `priceOverrides`, the applicable price book and the handbook, this is its node base price; it still goes through the multiplier, rounding and the 1-rouble minimum. Buyback: only when the template (or the custom SICC) has a missing or ≤ 0 handbook price in SPT's static price cache, this is the **buyback base price** filled into the price-response copy for our four traders; unaffected by `priceOverrides` / `priceMultiplier`. |
 | `priceMultiplier` | Positive multiplier applied to each root offer's purchase base total (default `1.0`). **Affects purchase prices only, never buyback offers.** |
 | `priceOverrides` | `template ID -> purchase base price`. Replaces that template's unit price in every item tree before summing and applying the multiplier. Must be positive. Snapshot mode can only override templates present in the baseline snapshot; live mode accepts any template present in the live template table at scan time. **Affects purchase prices only, never buyback offers.** |
@@ -60,7 +70,8 @@ File: `SPT_Runtime\user\mods\Furina-Trader\Data\config.jsonc`. Keep your edits w
 
 - Validation is strict: an invalid multiplier, unknown template ID, non-positive price or non-positive-integer stock produces a warning and is ignored. A non-positive/non-finite `priceMultiplier` or `fallbackPrice` prevents the mod from loading; a missing/unparsable config or `enabled=false` also prevents anything from being registered.
 - For the All-Keys SICC, `priceOverrides` / `stockOverrides` look up the custom template ID `b6f0079070ece11c171acff9` first, then fall back to the original SICC ID `5d235bb686f77443f4331278`. To exclude the All-Keys SICC you must use its custom template ID; the original SICC is controlled separately by the original template ID.
-- Startup logs explicitly print `Config loaded: enabled=true, enable_mode_items=true/false.` so you can confirm the JSON binding. Remove an override and restart the server to restore its default.
+- With `testing_mode=true`, new profiles start unlocked via `TraderBase.UnlockedByDefault=true`, while profiles loaded at startup are force-unlocked after SPT finishes loading saves (`OnLoadOrder.PostLoad + 1`): each of the four traders' `TraderInfo.Unlocked` is set to `true`, and a missing trader entry is first reset from the profile template. The change uses the native profile structure and is persisted by normal saves; turning the switch off does not relock already-unlocked traders. It only grants the four mod traders' trading permission — it does not skip quest prerequisites, complete quests or unlock maps; when `enabled=false` the whole mod is not loaded. The server logs `testing_mode enabled...` at startup and `testing_mode: force-unlocked the four mod traders for N loaded profile(s).` after loading profiles.
+- Startup logs explicitly print `Config loaded: enabled=true, enable_mode_items=true/false, testing_mode=true/false.` so you can confirm the JSON binding. Remove an override and restart the server to restore its default.
 
 ## Pricing, stock and catalogue rules
 

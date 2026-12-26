@@ -74,7 +74,7 @@
 
 > 状态：实现与离线验证完成，并已包含在用户实机验收通过的 `18a5953` 构建中（2026-12-23 21:56 按授权部署到本机）。**用户 2026-12-23 实机验收通过**：新档四位锁定、首次解锁时私信正常且无二次发送、出现后可手动接取、任务面板配图与中英文文案正常、工厂/储备站/实验室等 5 张地图的不同 Boss 与玩家 Scav 击杀目标可正常计数并完成、完成弹窗信息与时机正确、奖励正确且未解锁其他商人、负面边界及防重复发奖/持久化均通过；关键原生流程未使用 Skipper（更早用 Skipper 跳步推进的测试仅作辅助，不计为原生验收）。规格见 [主线任务 01 规格](docs/design/first-contact.md)，证据与未单独复测项见 [验证与验收](docs/verification.md)。
 
-- **新档锁定与解锁边界**：四位商人的 `UnlockedByDefault` 改为 `false`，新档开局全部锁定；SPT 仍返回商人基础信息，未解锁商人的任务在 `QuestHelper.GetClientQuests` 返回前被过滤，完成主线 01 后洛茜与刻俄柏保持锁定（历史 `18a5953` 中主线 02 首次完成曾解锁陈千语；PR #9 的功能提交 `e017e8b` 已移除该 `TraderUnlock`，完成主线 01、02、03 均不解锁陈千语；陈千语的解锁路径尚未实现/已调整，旧档已解锁的陈千语不会被回收）。跳蚤市场方面，服务端没有按 `Unlocked` 过滤交易商报价；**用户 2026-12-23 在新档的最终实测**：搜索中不显示锁定商人（如洛茜、刻俄柏）的交易商报价，也无法购买，未出现绕过锁定的可见报价。更早的旧构建截图曾显示带「未解锁」标记的报价可见但不可购买；已验证的结论是不能绕过锁定购买，不应表述为服务端过滤。没有新增或修改 `config.jsonc` 字段，商人 ID 与商品行为不变。
+- **新档锁定与解锁边界**：四位商人的 `UnlockedByDefault` 默认改为 `false`，新档开局全部锁定（`testing_mode=true` 测试开关除外，见配置文档）；SPT 仍返回商人基础信息，未解锁商人的任务在 `QuestHelper.GetClientQuests` 返回前被过滤，完成主线 01 后洛茜与刻俄柏保持锁定（历史 `18a5953` 中主线 02 首次完成曾解锁陈千语；PR #9 的功能提交 `e017e8b` 已移除该 `TraderUnlock`，完成主线 01、02、03 均不解锁陈千语；陈千语的解锁路径尚未实现/已调整，旧档已解锁的陈千语不会被回收）。跳蚤市场方面，服务端没有按 `Unlocked` 过滤交易商报价；**用户 2026-12-23 在新档的最终实测**：搜索中不显示锁定商人（如洛茜、刻俄柏）的交易商报价，也无法购买，未出现绕过锁定的可见报价。更早的旧构建截图曾显示带「未解锁」标记的报价可见但不可购买；已验证的结论是不能绕过锁定购买，不应表述为服务端过滤。`config.jsonc` 新增了默认关闭的 `testing_mode` 测试开关：设为 `true` 时仅强制解锁四位模组商人的交易权限（不完成任务/任务前置、不开放地图、不影响商人 ID 或商品行为），正常模式保持上述锁定/解锁行为；该修改通过 SPT 正常存档流程保存。
 - **解锁芙宁娜**：同一次战局在储备站（`RezervBase`）击杀格鲁哈尔（受害者 `Role` 为 `bossGluhar`，不按名字兜底，随从不计），且该次结算为 `SURVIVED`、`RUNNER`（跑离）或 `TRANSIT`（转场）时，在原生战后结算末尾、写入存档之前把芙宁娜的 `TraderInfo.Unlocked` 置为 `true`。阵亡、失踪（MIA）与 `LEFT` 不算；解锁不会自动接取任务，也不会重复触发。
 - **任务目标**：解锁后芙宁娜提供主线任务《初次联系》（`Elimination`，任意地图，不自动接取）。接取后累计 10 名 Scav、10 名 PMC、1 名 Boss 的击杀并全部完成；其中 Boss 只认 12 个常规 Boss 角色（`bossBully`、`bossGluhar`、`bossKilla`、`bossKojaniy`、`bossSanitar`、`bossTagilla`、`bossKnight`、`bossZryachiy`、`bossBoar`、`bossBoarSniper`、`bossKolontay`、`bossPartisan`），不含护卫、Rogue、邪教徒与 `bossTagillaAgro` / `bossKillaAgro` 等活动变体。三类击杀都只统计用带 `WeapClass` 的 `Item` 武器造成的击杀（启动时扫描本机运行时模板表得到 164 个模板，含发射器与特殊武器类模板；手雷、近战、拳头等无 `WeapClass` 的击杀不计）。
 - **首通奖励**：150,000 卢布、2500 经验、芙宁娜声望 +0.02、AFAK ×3、Propital ×3；**不含 `TraderUnlock`，完成本任务不解锁任何新商人**，陈千语、洛茜与刻俄柏继续锁定。芙宁娜的解锁仍由撤离结算触发，与本任务完成状态无关。奖励与进度全部走原生任务/档案结构，无模组自建存档字段。AFAK 与 Propital 不可堆叠，因此各以 3 条独立物品奖励发放，原生奖励栏会显示多个同类图标。
@@ -156,7 +156,7 @@
 
 2. **客户端**：把 `bin\Release\FurinaTrader.Client.dll` 放到
    `E:\Escape From Takov\BepInEx\plugins\Furina-Trader\`。
-3. 启动游戏前把 `Data\config.jsonc` 的 `enabled` 保持为 `true`。要启用实时扫描，请把 `enable_mode_items` 改成 `true`。配置只在服务端启动时读取，修改后重启生效。
+3. 启动游戏前把 `Data\config.jsonc` 的 `enabled` 保持为 `true`。要启用实时扫描，请把 `enable_mode_items` 改成 `true`；仅本地测试时可把 `testing_mode` 改成 `true` 强制解锁四位模组商人（详见 [配置与商品规则](docs/configuration.md)），验证完请改回 `false`。配置只在服务端启动时读取，修改后重启生效。
 4. 本模组不依赖也不修改 `BlueheadsAIOTrader`。若要从旧全物品商人切换，请**由你本人**处理该目录；两者同时启用的共存情况未经专门测试（商品重复属于预期）。
 
 **不要**复制任何游戏 DLL 到模组目录，也不要把 `.env`、构建产生的 `bin/`、`obj/` 提交到仓库。
@@ -164,7 +164,7 @@
 ### 卸载
 
 - 删除 `SPT_Runtime\user\mods\Furina-Trader\` 与 `BepInEx\plugins\Furina-Trader\` 两个目录即可。
-- 本模组不修改 `items.json`、玩家 profile 或全局配置文件。基础商人与《初次联系》不写独立数据；任务 02 的合格物资来源数量另存于服务端程序目录（通常为 `SPT_Runtime`）下的 `user\profileData\<profileId>\furina-trader-trust-takes-time.json`（每位角色一份）。卸载模组不会自动删除该侧车文件，可在备份后手动清理。若曾改动 `Data\config.jsonc`，随模组目录一起移除即可。
+- 默认模式下本模组不修改 `items.json`、玩家 profile 结构或全局配置文件；`testing_mode=true` 时会把四位模组商人的 `TraderInfo.Unlocked` 置为 `true`（走 SPT 原生字段并随正常存档保存）。基础商人与《初次联系》不写独立数据；任务 02 的合格物资来源数量另存于服务端程序目录（通常为 `SPT_Runtime`）下的 `user\profileData\<profileId>\furina-trader-trust-takes-time.json`（每位角色一份）。卸载模组不会自动删除该侧车文件，可在备份后手动清理。若曾改动 `Data\config.jsonc`，随模组目录一起移除即可。
 
 ## 从源码构建
 
@@ -179,7 +179,7 @@ dotnet run --project .\tests\FurinaTrader.Tests\FurinaTrader.Tests.csproj -c Rel
 
 - 服务端默认 `SptDir=E:\Escape From Takov\SPT_Runtime`；客户端默认 `GameDir=E:\Escape From Takov`。可用 `-p:SptDir=...` / `-p:GameDir=...` 覆盖。
 - 构建输出统一到 `bin\Release\`（`AppendTargetFrameworkToOutputPath=false`），其中包含两个模组 DLL、符号文件与服务端 `Data\`。`bin/`、`obj/` 均被 `.gitignore` 忽略。
-- 自动化测试位于 `tests\FurinaTrader.Tests`，覆盖配置解析与 `enable_mode_items` 绑定、定价回退、四类商人归类、`catalog.json` 拓扑完整性、268 把钥匙唯一性、SICC 回滚条件、First Contact 触发边界与目标/奖励规则，以及 Trust Takes Time 的确定性 ID、前置/可见性规则、两类目标口径、手交来源校验与负例；测试结果与离线核对记录见 [验证与验收](docs/verification.md)。
+- 自动化测试位于 `tests\FurinaTrader.Tests`，覆盖配置解析与 `enable_mode_items` / `testing_mode` 绑定、定价回退、四类商人归类、`catalog.json` 拓扑完整性、268 把钥匙唯一性、SICC 回滚条件、First Contact 触发边界与目标/奖励规则，以及 Trust Takes Time 的确定性 ID、前置/可见性规则、两类目标口径、手交来源校验与负例；测试结果与离线核对记录见 [验证与验收](docs/verification.md)。
 - 重新生成基准数据（只有在本机 5.0.0 基准 `items.json` / `prices.json` / `handbook.json` / `globals.json` 存在时）：
 
   ```powershell

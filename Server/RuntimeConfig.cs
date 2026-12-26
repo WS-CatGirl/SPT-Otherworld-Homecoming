@@ -16,6 +16,12 @@ public sealed class ModConfig
     /// </summary>
     [JsonPropertyName("enable_mode_items")]
     public bool EnableModeItems { get; set; }
+    /// <summary>
+    /// Testing-only switch. true: force-unlock the four mod traders in new and
+    /// already existing profiles. It never completes quests or unlocks maps.
+    /// </summary>
+    [JsonPropertyName("testing_mode")]
+    public bool TestingMode { get; set; }
     [JsonPropertyName("priceMultiplier")]
     public double PriceMultiplier { get; set; } = 1.0;
     /// <summary>Roubles used for a node without override, price book or handbook price.</summary>
@@ -34,6 +40,7 @@ public sealed class RuntimeConfig
 {
     public bool Enabled { get; init; } = true;
     public bool EnableModeItems { get; init; }
+    public bool TestingMode { get; init; }
     public double PriceMultiplier { get; init; } = 1.0;
     public double FallbackPrice { get; init; } = 30000;
     public Dictionary<string, double> PriceOverrides { get; init; } =

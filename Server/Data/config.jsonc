@@ -9,6 +9,15 @@
         //       SICC still grants the fixed baseline set of 268 keys.
   "enable_mode_items": false,
 
+  // Testing mode. false (default): normal progression - new profiles start
+  // with all four mod traders locked and main quest 01 unlocks Furina.
+  // true: force-unlock all four traders of this mod for both existing and
+  //       new profiles. It does not complete quests, unlock quest
+  //       prerequisites/maps, or affect vanilla/other mod traders, and has
+  //       no effect when enabled is false. Changes are saved through SPT's
+  //       normal profile save.
+  "testing_mode": false,
+
   // Purchase price: base roubles for a node with no priceOverride and no
   // positive price-book/handbook price, applied before priceMultiplier.
   // Sell price: when a catalogue node (or the custom SICC) has no positive

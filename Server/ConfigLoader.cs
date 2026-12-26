@@ -131,6 +131,7 @@ internal sealed class ConfigLoader
         {
             Enabled = true,
             EnableModeItems = raw.EnableModeItems,
+            TestingMode = raw.TestingMode,
             PriceMultiplier = raw.PriceMultiplier,
             FallbackPrice = raw.FallbackPrice,
             PriceOverrides = priceOverrides,

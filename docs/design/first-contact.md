@@ -197,7 +197,7 @@
 
 - 任务模板 ID 为 `f1c057a1c7e14b679a0b0001`；在服务端 `TemplateTable.Quests` 注入原生 `Elimination` 任务，目标为 10 名 Scav、10 名 PMC、1 名常规 Boss，并限定使用运行时扫描到的枪械根模板。
 - 原生任务奖励：150,000 卢布、2500 EXP、芙宁娜好感 +0.02、AFAK ×3、Propital ×3；**不再包含 `TraderUnlock` 或其他指向新商人的奖励**，完成本任务不会解锁任何新商人。芙宁娜的解锁仍由撤离结算触发。
-- 四位商人的新的开局运行时 `UnlockedByDefault=false`；`QuestHelper.GetClientQuests` 的修正只隐藏四位商人未解锁时的任务。原生配置文件与商人稳定 ID 未改。
+- 四位商人的新的开局运行时 `UnlockedByDefault=false`（默认；`testing_mode=true` 测试开关时为 `true` 并额外在存档加载后强制解锁，详见配置文档）；`QuestHelper.GetClientQuests` 的修正只隐藏四位商人未解锁时的任务。原生配置文件与商人稳定 ID 未改。
 - 撤离结算观察 `HandlePostRaidPmc` 的当次 `Results.Profile.Stats.Eft.Victims` 与 `Results.Result`；仅同局 `RezervBase`、击杀 `bossGluhar`（只认受害者 `Role=bossGluhar`，不按名字兜底；不把随从或玩家 Scav 计入）且 `SURVIVED` / `RUNNER` / `TRANSIT` 时解锁芙宁娜。解锁状态使用 SPT 原生 `TraderInfo.Unlocked`，无模组自建存档。
 - 两项新 Harmony 补丁都遵循 fail-soft：任一安装失败只跳过 First Contact，不阻断商人与普通报价加载。
 - 离线验证：`18a5953` 的服务端与客户端 Release 构建均 0 warning / 0 error；规则测试 15 passed / 0 failed（含同名非 Boss 不按名字解锁、Boss 角色名单、枪械模板判定、图片与条件本地化键稳定性、空条件桶、奖励/解锁、`bigmap` 与来源侧车根目录等）；目录复现校验与 `git diff --check` 通过。独立审查曾反编译核对触发签名、可见性、解锁/奖励与客户端条件结构。**用户 2026-12-23 在 `18a5953` 上完成实机验收：新档锁定、触发解锁、私信只发一次、手动接取、默认配图、中英文文案、5 张地图的枪械击杀计数、奖励、负面边界、防重复发奖与重登持久化均通过。**

@@ -16,7 +16,7 @@ internal static class Program
 
     private static int Main()
     {
-        Run("config parsing and enable_mode_items binding", TestConfigBinding);
+        Run("config parsing and enable_mode_items/testing_mode binding", TestConfigBinding);
         Run("pricing fallback and rounding chain", TestPricingRules);
         Run("four-trader classification", TestTraderRouting);
         Run("catalog topology integrity", TestCatalogTopology);
@@ -69,18 +69,21 @@ internal static class Program
             ?? throw new InvalidOperationException("committed config.jsonc did not deserialize");
         Check(config.Enabled, "enabled should default to true in the shipped config");
         Check(!config.EnableModeItems, "shipped config should default to baseline mode");
+        Check(!config.TestingMode, "shipped config should keep testing_mode off");
         Check(config.FallbackPrice == 30000, "shipped fallbackPrice should be 30000");
 
         const string jsonc = """
         {
           "enabled": true,
           "enable_mode_items": true,
+          "testing_mode": true,
           "fallbackPrice": 12345,
         }
         """;
         var bound = JsonSerializer.Deserialize<ModConfig>(jsonc, RuntimeConfig.JsonOptions)
             ?? throw new InvalidOperationException("JSONC sample did not deserialize");
         Check(bound.EnableModeItems, "snake_case enable_mode_items was not bound");
+        Check(bound.TestingMode, "snake_case testing_mode was not bound");
         Check(bound.FallbackPrice == 12345, "fallbackPrice was not bound");
     }
 

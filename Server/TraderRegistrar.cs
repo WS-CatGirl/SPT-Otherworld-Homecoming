@@ -89,12 +89,13 @@ internal sealed class TraderRegistrar
     public bool Register(
         string dataDir,
         Dictionary<TraderKind, CatalogService.OfferBucket> buckets,
-        bool siccListingAdded)
+        bool siccListingAdded,
+        bool testingMode)
     {
         var traderBases = new Dictionary<TraderKind, TraderBase>();
         foreach (var definition in TraderDefinitions.All)
         {
-            var baseData = LoadTraderBase(dataDir, definition);
+            var baseData = LoadTraderBase(dataDir, definition, testingMode);
             if (baseData is null)
             {
                 return false;
@@ -201,7 +202,7 @@ internal sealed class TraderRegistrar
         return true;
     }
 
-    private TraderBase? LoadTraderBase(string dataDir, TraderDefinition definition)
+    private TraderBase? LoadTraderBase(string dataDir, TraderDefinition definition, bool testingMode)
     {
         try
         {
@@ -235,11 +236,14 @@ internal sealed class TraderRegistrar
             baseData.Nickname = definition.DisplayName;
             baseData.Avatar = definition.AvatarRoute;
             baseData.NextResupply = ResupplySeconds;
-            // New profiles start with all four traders locked. SPT still
-            // returns their TraderBase to the client, but hides locked offers
-            // on the flea and our visibility patch hides locked quests.
+            // Normally new profiles start with all four traders locked. SPT
+            // still returns their TraderBase to the client, but hides locked
+            // offers on the flea and our visibility patch hides locked quests.
             // Existing profiles keep an already-true TraderInfo.Unlocked value.
-            baseData.UnlockedByDefault = false;
+            // Testing mode flips the default so newly reset traders start
+            // unlocked; already loaded profiles are handled by
+            // TestingModeProfileUnlocker after profile loading.
+            baseData.UnlockedByDefault = testingMode;
             return baseData;
         }
         catch (Exception ex)

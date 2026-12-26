@@ -22,6 +22,15 @@
   //       SICC still grants the fixed baseline set of 268 keys.
   "enable_mode_items": false,
 
+  // Testing mode. false (default): normal progression - new profiles start
+  // with all four mod traders locked and main quest 01 unlocks Furina.
+  // true: force-unlock all four traders of this mod for both existing and
+  //       new profiles. It does not complete quests, unlock quest
+  //       prerequisites/maps, or affect vanilla/other mod traders, and has
+  //       no effect when enabled is false. Changes are saved through SPT's
+  //       normal profile save.
+  "testing_mode": false,
+
   // Purchase price: base roubles for a node with no priceOverride and no
   // positive price-book/handbook price, applied before priceMultiplier.
   // Sell price: when a catalogue node (or the custom SICC) has no positive
@@ -52,6 +61,7 @@
 | --- | --- |
 | `enabled` | 四位商人的总开关。`false` 时整个模组不加载：不注册任何商人、不添加 SICC 模板、不安装拆开补丁，也不生成报价。 |
 | `enable_mode_items` | `false`（默认）使用随包的基准快照，不收录运行期新增内容；`true` 在启动时扫描实时模板/预设/价格表重建目录。详见 [兼容性 → 两种目录模式与模组加载时机](compatibility.md#两种目录模式与模组加载时机)。 |
+| `testing_mode` | `false`（默认）保持正常进度：新档四位模组商人锁定，仅主线 01 解锁芙宁娜。`true` 为本地测试开关：新档与启动时已载入的存档都会强制解锁四位模组商人的交易权限（写入 SPT 原生 `TraderInfo.Unlocked`，并通过正常存档流程保存）；不完成/跳过任务或前置、不开放地图、不影响原版或其他模组商人；`enabled=false` 时不生效。 |
 | `fallbackPrice` | 正数，默认 `30000`。买入时：某节点在 `priceOverrides`、适用价格表与 handbook 中都没有有效正价时，以它作为该节点的基准价；仍参与倍率、四舍五入和最低 1 卢布的限制。回购时：仅当模板（或自定义 SICC）在 SPT 静态 handbook 价格缓存中缺失或 ≤ 0，才把它作为**回购基础价**填入我们四位商人的价格响应副本；不受 `priceOverrides` / `priceMultiplier` 影响。 |
 | `priceMultiplier` | 正数，乘到每个根商品的买入基准总价上（默认 `1.0`）。**仅影响买入价，不影响回购报价。** |
 | `priceOverrides` | `模板 ID -> 买入基准价`，会先替换该模板在所有商品树里的单价，再参与总价与倍率计算。值必须为正数。基准快照模式只能覆盖基准快照中的模板；实时模式可覆盖扫描时实时模板表中存在的模板。**仅影响买入价，不影响回购报价。** |
@@ -60,7 +70,8 @@
 
 - 配置为严格校验：无效的倍率、未知模板 ID、非正数价格或非正整数库存都会写 warning 并忽略对应项。`priceMultiplier` 或 `fallbackPrice` 非正/非有限时整个模组不加载；`enabled=false` 或配置文件缺失/无法解析时也不会注册任何内容。
 - 全钥匙 SICC 的 `priceOverrides` / `stockOverrides` 先查自定义模板 ID `b6f0079070ece11c171acff9`；没有时回退查原版 SICC 模板 ID `5d235bb686f77443f4331278`。排除全钥匙 SICC 必须写自定义模板 ID；原版 SICC 是否上架由原版模板 ID 控制，两者互不影响。
-- 启动日志会明确打印 `Config loaded: enabled=true, enable_mode_items=true/false.`，便于确认 JSON 绑定是否生效。要恢复默认值，删除对应覆盖项并重启服务端即可。
+- `testing_mode=true` 时：新档由 `TraderBase.UnlockedByDefault=true` 在创建/重置商人时直接解锁；启动时已载入的存档在 SPT 完成存档加载后（`OnLoadOrder.PostLoad + 1`）强制把四位商人的 `TraderInfo.Unlocked` 置为 `true`（若档案缺少某个商人条目则先按原版模板重置）。该改动使用 SPT 原生存档结构并随正常保存持久化；关闭开关不会把已解锁商人重新锁定。它只解锁四位模组商人的交易权限，不跳过任务前置、不完成任务、不开放地图；`enabled=false` 时整个模组不加载。服务端启动日志会打印 `testing_mode enabled...`，并在存档加载后打印 `testing_mode: force-unlocked the four mod traders for N loaded profile(s).`。
+- 启动日志会明确打印 `Config loaded: enabled=true, enable_mode_items=true/false, testing_mode=true/false.`，便于确认 JSON 绑定是否生效。要恢复默认值，删除对应覆盖项并重启服务端即可。
 
 ## 价格、库存与商品生成规则
 

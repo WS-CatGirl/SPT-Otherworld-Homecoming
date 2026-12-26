@@ -131,7 +131,7 @@ public sealed class ModEntry : IOnLoad
         }
 
         _logger.Info(
-            $"[Furina-Trader] Config loaded: enabled=true, enable_mode_items={(config.EnableModeItems ? "true" : "false")}.",
+            $"[Furina-Trader] Config loaded: enabled=true, enable_mode_items={(config.EnableModeItems ? "true" : "false")}, testing_mode={(config.TestingMode ? "true" : "false")}.",
             null);
 
         var catalogService = new CatalogService(_logger, _templateTable, _presetHelper, config);
@@ -172,9 +172,17 @@ public sealed class ModEntry : IOnLoad
             config.FallbackPrice,
             unpackPatch);
 
-        if (!_traderRegistrar.Register(dataDir, buckets, catalogService.SiccListingAdded))
+        if (!_traderRegistrar.Register(dataDir, buckets, catalogService.SiccListingAdded, config.TestingMode))
         {
             return;
+        }
+
+        TestingModeProfileUnlocker.IsActive = config.TestingMode;
+        if (config.TestingMode)
+        {
+            _logger.Info(
+                "[Furina-Trader] testing_mode enabled: the four mod traders will be force-unlocked for new profiles and for profiles loaded at startup.",
+                null);
         }
 
         // The first main quest depends on two independent Harmony patches. If
